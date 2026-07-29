@@ -1,0 +1,159 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+model Vehicle {
+  id             Int       @id @default(autoincrement())
+  recordCode     String    @unique @db.VarChar(50)
+  vin            String    @unique @db.VarChar(17)
+  make           String    @default("Hyundai") @db.VarChar(50)
+  model          String    @db.VarChar(100)
+  modelYear      Int
+  color          String    @db.VarChar(20)
+  engineType     String?   @db.VarChar(40)
+  productionDate DateTime? @db.Date
+  description    String?   @db.Text
+  isActive       Boolean   @default(true)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  shipment         Shipment?
+  vehicleMaterials VehicleMaterial[]
+  files            VehicleFile[]
+  damageRecords    DamageRecord[]
+
+  @@map("vehicles")
+}
+
+model Shipment {
+  id                  Int       @id @default(autoincrement())
+  vehicleId           Int       @unique
+  shipmentNumber      String    @unique @db.VarChar(50)
+  orderNumber         String?   @db.VarChar(50)
+  originFactory       String    @db.VarChar(150)
+  originCountry       String    @db.VarChar(100)
+  destinationCountry  String    @db.VarChar(100)
+  destinationPort     String?   @db.VarChar(150)
+  consignorName       String?   @db.VarChar(150)
+  consigneeName       String?   @db.VarChar(150)
+  carrierName         String?   @db.VarChar(150)
+  plannedShippingDate DateTime? @db.Date
+  notes               String?   @db.Text
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+
+  vehicle Vehicle @relation(fields: [vehicleId], references: [id], onDelete: Restrict)
+
+  @@map("shipments")
+}
+
+model ProtectiveMaterial {
+  id                Int      @id @default(autoincrement())
+  materialCode      String   @unique @db.VarChar(50)
+  name              String   @db.VarChar(150)
+  materialType      String   @db.VarChar(100)
+  supplier          String?  @db.VarChar(150)
+  standardName      String?  @db.VarChar(150)
+  certificateNumber String?  @db.VarChar(100)
+  description       String?  @db.Text
+  isActive          Boolean  @default(true)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  vehicleMaterials VehicleMaterial[]
+
+  @@map("protective_materials")
+}
+
+model VehicleMaterial {
+  id                   Int      @id @default(autoincrement())
+  vehicleId            Int
+  protectiveMaterialId Int
+  quantity             Int
+  usageLocation        String   @db.VarChar(150)
+  notes                String?  @db.Text
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  vehicle Vehicle @relation(fields: [vehicleId], references: [id], onDelete: Restrict)
+
+  protectiveMaterial ProtectiveMaterial @relation(fields: [protectiveMaterialId], references: [id], onDelete: Restrict)
+
+  @@unique([vehicleId, protectiveMaterialId])
+  @@index([vehicleId])
+  @@index([protectiveMaterialId])
+  @@map("vehicle_materials")
+}
+
+model VehicleFile {
+  id           Int      @id @default(autoincrement())
+  vehicleId    Int
+  originalName String   @db.VarChar(255)
+  storedName   String   @unique @db.VarChar(255)
+  filePath     String   @db.VarChar(500)
+  mimeType     String   @db.VarChar(100)
+  fileSize     Int
+  category     String   @db.VarChar(50)
+  description  String?  @db.Text
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  vehicle Vehicle @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+
+  @@index([vehicleId])
+  @@index([category])
+  @@map("vehicle_files")
+}
+
+/*
+ * ========================================
+ * HASAR KAYDI (DamageRecord)
+ * ========================================
+ *
+ * Üretim hattından hatalı indirilen bir araç için
+ * girilen hasar kayıtlarını tutar.
+ *
+ * category:
+ *   Aracın hangi ana bölgesinde hasar olduğunu
+ *   belirtir (HOOD, FRONT_LEFT_DOOR, ROOF ...).
+ *
+ *   Enum yerine bilinçli olarak String kullanıldı:
+ *   VehicleFile.category ile aynı desen, ve yeni bir
+ *   kategori eklemek için migration gerekmiyor.
+ *   Geçerli değerler tek bir yerden yönetiliyor:
+ *   src/constants/damage-categories.ts
+ *
+ * note:
+ *   Kullanıcının o bölge için girdiği serbest metin
+ *   ("kapı kulbu kırık, aynada boya hatası var").
+ *
+ * @@unique([vehicleId, category]):
+ *   Aynı araç + aynı kategori için ikinci bir kayıt
+ *   açılamaz. Kullanıcı eksik yazdıysa mevcut kaydı
+ *   düzenler (upsert). İstenen kural bu kısıtla
+ *   veritabanı seviyesinde garanti altına alınıyor.
+ */
+model DamageRecord {
+  id        Int      @id @default(autoincrement())
+  vehicleId Int
+  category  String   @db.VarChar(50)
+  note      String   @db.Text
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  vehicle Vehicle @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+
+  @@unique([vehicleId, category])
+  @@index([vehicleId])
+  @@map("damage_records")
+}

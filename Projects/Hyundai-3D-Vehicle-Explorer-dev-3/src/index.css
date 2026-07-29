@@ -1,0 +1,585 @@
+:root {
+  font-family:
+    Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    sans-serif;
+  color: #1f2933;
+  background: #eef1f4;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  min-width: 320px;
+  min-height: 100%;
+  margin: 0;
+}
+
+button {
+  font: inherit;
+}
+
+.app {
+  display: grid;
+  grid-template-rows: 64px minmax(500px, calc(100vh - 144px)) 80px;
+  min-height: 100vh;
+}
+
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 32px;
+  border-bottom: 1px solid #d4dae0;
+  background: #ffffff;
+}
+
+.app-header > div {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.brand {
+  color: #002c5f;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+
+.divider {
+  width: 1px;
+  height: 22px;
+  background: #d4dae0;
+}
+
+.module-name {
+  color: #52606d;
+  font-size: 14px;
+}
+
+.status {
+  padding: 7px 12px;
+  border-radius: 999px;
+  color: #002c5f;
+  background: #e8f1fa;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.viewer-section {
+  min-height: 0;
+  padding: 18px 24px 0;
+}
+
+.vehicle-canvas {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border: 1px solid #d7dde3;
+  border-radius: 18px;
+  background: #f4f6f8;
+}
+
+.model-loading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 220px;
+  padding: 14px 18px;
+  border: 1px solid #d7dde3;
+  border-radius: 12px;
+  color: #243b53;
+  background: rgb(255 255 255 / 92%);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.loading-spinner {
+  width: 20px;
+  height: 20px;
+  border: 3px solid #dbe5ef;
+  border-top-color: #002c5f;
+  border-radius: 50%;
+  animation: spin 800ms linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.vehicle-viewer-wrapper {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.vehicle-action-controls {
+  position: absolute;
+  bottom: 24px;
+  left: 50%;
+  z-index: 10;
+  transform: translateX(-50%);
+}
+
+.vehicle-action-button {
+
+  min-width: 150px;
+  padding: 12px 22px;
+  border: 1px solid #002c5f;
+  border-radius: 10px;
+  color: #ffffff;
+  background: #002c5f;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background-color 160ms ease,
+    transform 160ms ease;
+}
+
+.vehicle-action-button:hover {
+  background: #001f43;
+  transform: translateY(-1px);
+}
+
+.vehicle-action-button.active {
+  color: #002c5f;
+  background: #ffffff;
+}
+
+.vehicle-action-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/*
+ * ========================================
+ * MOTOR BÖLÜMÜ (ENGINE BAY) STİLLERİ
+ * ========================================
+ */
+
+.engine-bay-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 28px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.5s ease;
+  background: rgb(238 241 244 / 92%);
+  backdrop-filter: blur(6px);
+}
+
+.engine-bay-overlay.visible {
+  opacity: 1;
+  pointer-events: auto;
+  transition-delay: 2.05s;
+}
+
+.engine-bay-stage {
+  position: relative;
+  width: 100%;
+  max-width: 760px;
+  aspect-ratio: 1611 / 1234;
+}
+
+.engine-bay-hint {
+  position: absolute;
+  top: -30px;
+  left: 0;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #52606d;
+  text-transform: uppercase;
+}
+
+.engine-bay-illustration {
+  width: 100%;
+  height: 100%;
+  display: block;
+  filter: drop-shadow(0 12px 24px rgb(0 44 95 / 12%));
+}
+
+.engine-bay-frame {
+  fill: #dbe3ea;
+  stroke: #b9c4cf;
+  stroke-width: 2;
+}
+
+.engine-part-shape {
+  fill: #8fa2b3;
+  stroke: #5a6b7a;
+  stroke-width: 1.5;
+}
+
+.engine-hotspot {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.engine-hotspot-dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #002c5f;
+  border: 3px solid #ffffff;
+  box-shadow: 0 0 0 rgb(0 44 95 / 45%);
+  animation: hotspot-pulse 2.2s ease-in-out infinite;
+  flex-shrink: 0;
+}
+
+.engine-hotspot.active .engine-hotspot-dot {
+  background: #e0592a;
+  animation: none;
+}
+
+.engine-hotspot-label {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 92%);
+  color: #243b53;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 10%);
+}
+
+.engine-hotspot.active .engine-hotspot-label {
+  color: #ffffff;
+  background: #e0592a;
+}
+
+@keyframes hotspot-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgb(0 44 95 / 35%);
+  }
+  50% {
+    box-shadow: 0 0 0 8px rgb(0 44 95 / 0%);
+  }
+}
+
+.engine-part-panel {
+  position: absolute;
+  top: 0;
+  right: -300px;
+  width: 260px;
+  max-height: 100%;
+  overflow-y: auto;
+  padding: 18px 20px;
+  border-radius: 14px;
+  background: #ffffff;
+  box-shadow: 0 12px 32px rgb(0 44 95 / 18%);
+  opacity: 0;
+  transition:
+    right 0.45s ease,
+    opacity 0.45s ease;
+}
+
+.engine-part-panel.visible {
+  right: -20px;
+  opacity: 1;
+}
+
+.engine-part-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.engine-part-panel-header h3 {
+  margin: 0;
+  font-size: 16px;
+  color: #002c5f;
+}
+
+.engine-part-panel-close {
+  border: none;
+  background: transparent;
+  font-size: 20px;
+  line-height: 1;
+  color: #8492a6;
+  cursor: pointer;
+  padding: 2px 6px;
+}
+
+.engine-part-panel-close:hover {
+  color: #243b53;
+}
+
+.engine-part-panel-description {
+  margin: 0 0 14px;
+  font-size: 13px;
+  color: #52606d;
+  line-height: 1.5;
+}
+
+.engine-part-panel-specs {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.engine-part-panel-specs li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #eef1f4;
+  font-size: 13px;
+}
+
+.engine-part-panel-spec-label {
+  color: #8492a6;
+}
+
+.engine-part-panel-spec-value {
+  color: #243b53;
+  font-weight: 700;
+  text-align: right;
+}
+
+@media (max-width: 900px) {
+  .engine-part-panel {
+    right: 0;
+    left: 0;
+    top: auto;
+    bottom: -260px;
+    width: auto;
+    max-height: 45%;
+    transition:
+      bottom 0.45s ease,
+      opacity 0.45s ease;
+  }
+
+  .engine-part-panel.visible {
+    right: 0;
+    bottom: 0;
+  }
+}
+
+.section-indicator {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 24px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #002c5f;
+}
+
+
+.vehicle-fab-wrap {
+  position: absolute;
+  bottom: 24px;
+  right: 24px;
+  z-index: 25;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.vehicle-fab {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: #002c5f;
+  border: none;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgb(0 44 95 / 30%);
+}
+
+.vehicle-fab-main {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.vehicle-fab-panel {
+  position: absolute;
+  right: calc(100% + 10px);
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: #ffffff;
+  border: 1px solid #d7dde3;
+  border-radius: 12px;
+  padding: 8px;
+  opacity: 0;
+  transform:translateX(8px);
+  pointer-events: none;
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease;
+}
+
+.vehicle-fab-panel.visible {
+  opacity: 1;
+  transform: translateX(0);
+  pointer-events: auto;
+}
+
+.vehicle-fab-panel.visible {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.vehicle-fab-icon-button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  border: 1px solid #e1e6eb;
+  border-radius: 8px;
+  background: #f7f9fb;
+  color: #002c5f;
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.vehicle-fab-icon-button:hover {
+  background: #edf4fb;
+}
+
+.vehicle-fab-icon-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.vehicle-fab:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.exterior-hotspot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid #ffffff;
+  background: #8492a6;
+  cursor: pointer;
+  transition:
+    transform 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.exterior-hotspot:hover {
+  background: #e0592a;
+  transform: scale(1.35);
+}
+
+.exterior-hotspot.active {
+  background: #e0592a;
+  transform: scale(1.2);
+}
+
+.exterior-part-card {
+  min-width: 190px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: #ffffff;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 18%);
+  font-size: 12.5px;
+}
+
+.exterior-part-card-3d {
+  min-width: 240px;
+  padding: 18px 20px;
+  border-radius: 14px;
+  background: #ffffff;
+  box-shadow: 0 12px 32px rgb(0 44 95 / 18%);
+}
+
+
+.exterior-part-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.exterior-part-card-header h4 {
+  margin: 0;
+  font-size: 13px;
+  color: #002c5f;
+}
+
+.exterior-part-card-header button {
+  border: none;
+  background: transparent;
+  font-size: 16px;
+  cursor: pointer;
+  color: #8492a6;
+}
+
+.exterior-part-card p {
+  margin: 0 0 8px;
+  color: #52606d;
+}
+
+.exterior-part-card ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.exterior-part-card li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.part-detail-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.part-model-viewer {
+  width: 220px;
+  height: 220px;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #f4f6f8;
+  box-shadow: 0 12px 32px rgb(0 44 95 / 18%);
+}

@@ -1,0 +1,109 @@
+# ============================================
+# Bağımlılıklar
+# ============================================
+node_modules/
+
+
+# ============================================
+# Ortam değişkenleri — ASLA commit edilmemeli
+# ============================================
+# Veritabanı şifresi bu dosyalarda. Bir kez commit edilirse
+# git geçmişinden silmek çok zahmetli, o yüzden en başından engelliyoruz.
+.env
+.env.*
+!.env.example
+
+
+# ============================================
+# Derleme çıktıları
+# ============================================
+dist/
+dist-ssr/
+build/
+*.tsbuildinfo
+*.local
+
+
+# ============================================
+# Prisma'nın ürettiği client
+# ============================================
+# Bu klasör "npx prisma generate" ile yeniden üretiliyor.
+# Şemadan türetilen kod, kaynak kod değil.
+Projects/Vehicle-Documentation-System-dev/backend/src/generated/
+
+
+# ============================================
+# Backend'e yüklenen dosyalar
+# ============================================
+# Kullanıcıların yüklediği araç fotoğrafları/belgeleri.
+# Klasör yapısı kalsın diye .gitkeep hariç tutuluyor.
+Projects/Vehicle-Documentation-System-dev/backend/uploads/*
+!Projects/Vehicle-Documentation-System-dev/backend/uploads/.gitkeep
+
+
+# ============================================
+# Expo / React Native (mobile)
+# ============================================
+.expo/
+web-build/
+expo-env.d.ts
+.metro-health-check*
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+*.orig.*
+
+
+# ============================================
+# Arşivler
+# ============================================
+# Hyundai-3D-Vehicle-Explorer-dev-3.zip 113MB.
+# GitHub tek dosya için 100MB'da sert sınır koyuyor, push reddedilir.
+# Zipler zaten klasör olarak açılmış durumda.
+*.zip
+
+
+# ============================================
+# Kullanılmayan büyük 3D modeller
+# ============================================
+# Aşağıdaki üç model kodun hiçbir yerinde geçmiyor (toplam 124MB).
+# Kullanılanlar depoda: hyundai-i20-nline-2022-edited.glb,
+# basement_parking_garage_environment_underground.glb, brake-disc-model.glb
+#
+# Bunlara ihtiyacın olursa Drive gibi bir yerde sakla — git ikili
+# dosyalarda diff yapamaz, her güncellemede tam kopya birikir.
+Projects/Hyundai-3D-Vehicle-Explorer-dev-3/public/models/car_engine.glb
+Projects/Hyundai-3D-Vehicle-Explorer-dev-3/public/models/car_engine-optimized.glb
+Projects/Hyundai-3D-Vehicle-Explorer-dev-3/public/models/hyundai-i20-nline-2022.glb
+
+
+# ============================================
+# macOS
+# ============================================
+.DS_Store
+__MACOSX/
+*.pem
+
+
+# ============================================
+# Loglar
+# ============================================
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+
+# ============================================
+# Editör
+# ============================================
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+*.swo
+*.suo
