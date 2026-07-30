@@ -583,3 +583,81 @@ button {
   background: #f4f6f8;
   box-shadow: 0 12px 32px rgb(0 44 95 / 18%);
 }
+
+.damage-panel {
+  position: fixed;
+  top: 88px;
+  right: 24px;
+  z-index: 30;
+  width: 260px;
+  max-height: calc(100vh - 200px);
+  overflow-y: auto;
+  padding: 18px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.14);
+  text-align: left;
+}
+
+.damage-panel-title {
+  margin: 0 0 6px;
+  color: #002c5f;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.damage-panel-vehicle {
+  margin: 0 0 14px;
+  color: #6b7280;
+  font-size: 12px;
+  line-height: 17px;
+}
+
+.damage-button {
+  display: block;
+  width: 100%;
+  margin-bottom: 8px;
+  padding: 11px 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #002c5f;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+
+.damage-button:hover {
+  border-color: #002c5f;
+}
+
+.damage-button.active {
+  background: #002c5f;
+  border-color: #002c5f;
+  color: #ffffff;
+}
+
+.damage-note {
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: 10px;
+  background: #fef3c7;
+}
+
+.damage-note-title {
+  display: block;
+  margin-bottom: 5px;
+  color: #92400e;
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.damage-note p {
+  margin: 0;
+  color: #451a03;
+  font-size: 13px;
+  line-height: 19px;
+}
+

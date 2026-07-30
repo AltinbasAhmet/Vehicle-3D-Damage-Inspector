@@ -24,6 +24,7 @@ import { VehicleModel } from "./VehicleModel";
 import { EngineBayOverlay } from "../engine/EngineBayOverlay";
 import { CAMERA_PRESETS } from "../../config/vehicleModel.config";
 import type { VehicleSectionId } from "../../types/vehicle";
+import { DAMAGE_VIEWS } from "../../config/damageView.config.ts";
 
 import { //Import the Icons of the Buttons
   CarFabIcon,
@@ -141,10 +142,12 @@ function CameraRig({
   cabinEntrySide,
   controlsRef,
   onOrbitLimitsChange,
+  activeDamageCategory,
 }: {
   activeSection: VehicleSectionId;
   cabinEntrySide: "left" | "right" | null;
   controlsRef: React.RefObject<OrbitControlsHandle | null>;
+  activeDamageCategory: string | null;
 
   onOrbitLimitsChange:(limits:{
     min:number,
@@ -267,6 +270,66 @@ useEffect(() => {
     onOrbitLimitsChange,
   ]);
 
+  useEffect(() => {
+  if (!activeDamageCategory) {
+    return;
+  }
+
+  const view = DAMAGE_VIEWS[activeDamageCategory];
+
+  if (!view) {
+    return;
+  }
+
+  const controls = controlsRef.current;
+
+  if (controls) {
+    controls.enabled = false;
+  }
+
+  onOrbitLimitsChange({ min: 0.05, max: 15 });
+
+  gsap.killTweensOf(camera.position);
+
+  if (controls) {
+    gsap.killTweensOf(controls.target);
+  }
+
+  gsap.to(camera.position, {
+    x: view.camera.position[0],
+    y: view.camera.position[1],
+    z: view.camera.position[2],
+    duration: 2,
+    ease: "power2.inOut",
+    onUpdate: () => {
+      controls?.update();
+    }
+  });
+
+  if (controls) {
+    gsap.to(controls.target, {
+      x: view.camera.target[0],
+      y: view.camera.target[1],
+      z: view.camera.target[2],
+      duration: 2,
+      ease: "power2.inOut",
+      onUpdate: () => {
+        controls.update();
+      },
+      onComplete: () => {
+        controls.enabled = true;
+        onOrbitLimitsChange({ min: 1.5, max: 15 });
+      }
+    });
+  }
+}, [
+  activeDamageCategory,
+  camera,
+  controlsRef,
+  onOrbitLimitsChange
+]);
+
+
   return null;
 }
 
@@ -275,11 +338,15 @@ type VehicleCanvasProps = {
   onSectionChange: (
     section: VehicleSectionId,
   ) => void;
+  activeDamageCategory: string | null;
+  damageMode:boolean;
 };
 
 export function VehicleCanvas({
   activeSection,
   onSectionChange,
+  activeDamageCategory,
+  damageMode,
 }: VehicleCanvasProps) {
   const controlsRef =
     useRef<OrbitControlsHandle | null>(null);
@@ -1209,7 +1276,51 @@ useEffect(() => {
   // eslint-disable-next-line react-hooks/exhaustive-deps
 }, [activeSection]);
 
-  
+useEffect(() => {
+  const view = activeDamageCategory
+    ? DAMAGE_VIEWS[activeDamageCategory]
+    : null;
+
+  const partToOpen = view?.openPart ?? null;
+
+  // Önce ilgisiz olanları kapat
+  if (isHoodOpen && partToOpen !== "hood") toggleHood();
+  if (isTrunkOpen && partToOpen !== "trunk") toggleTrunk();
+
+  if (isFrontLeftDoorOpen && partToOpen !== "frontLeftDoor")
+    toggleFrontLeftDoor();
+
+  if (isFrontRightDoorOpen && partToOpen !== "frontRightDoor")
+    toggleFrontRightDoor();
+
+  if (isRearLeftDoorOpen && partToOpen !== "rearLeftDoor")
+    toggleRearLeftDoor();
+
+  if (isRearRightDoorOpen && partToOpen !== "rearRightDoor")
+    toggleRearRightDoor();
+
+  // Sonra gerekeni aç
+  if (partToOpen === "hood" && !isHoodOpen) toggleHood();
+  if (partToOpen === "trunk" && !isTrunkOpen) toggleTrunk();
+
+  if (partToOpen === "frontLeftDoor" && !isFrontLeftDoorOpen)
+    toggleFrontLeftDoor();
+
+  if (partToOpen === "frontRightDoor" && !isFrontRightDoorOpen)
+    toggleFrontRightDoor();
+
+  if (partToOpen === "rearLeftDoor" && !isRearLeftDoorOpen)
+    toggleRearLeftDoor();
+
+  if (partToOpen === "rearRightDoor" && !isRearRightDoorOpen)
+    toggleRearRightDoor();
+
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+}, [activeDamageCategory]);
+
+
+
+
 
   return (
     <div className="vehicle-viewer-wrapper">
@@ -1271,18 +1382,18 @@ useEffect(() => {
 
 
             <WheelHotspots
-              visible={activeSection === "wheel"}
+              visible={!damageMode && activeSection === "wheel"}
               occludeRef={modelRef}
               controlsRef={controlsRef}
             />
 
             <TrunkHotspots
-              visible={activeSection === "trunk"}
+              visible={!damageMode && activeSection === "trunk"}
               occludeRef={modelRef}
             />
 
             <InteriorHotspots
-              visible={activeSection === "cabin"}
+              visible={!damageMode && activeSection === "cabin"}
               occludeRef={modelRef}
             />
 
@@ -1302,6 +1413,7 @@ useEffect(() => {
             cabinEntrySide={cabinEntrySide}
             controlsRef={controlsRef}
             onOrbitLimitsChange={setOrbitDistanceLimits}
+            activeDamageCategory={activeDamageCategory}
           />
 
           <OrbitControls
@@ -1321,10 +1433,10 @@ useEffect(() => {
       </div>
 
       <EngineBayOverlay
-        visible={activeSection === "engine"}
+        visible={!damageMode && activeSection === "engine"}
       />
 
-      <div className="vehicle-fab-wrap">
+      {!damageMode && (<div className="vehicle-fab-wrap">
 
         {activeSection !== "overview" ? (
           <button
@@ -1536,6 +1648,7 @@ useEffect(() => {
 ):null}
 
       </div>
-    </div>
+      )}</div>
+
   );
 }

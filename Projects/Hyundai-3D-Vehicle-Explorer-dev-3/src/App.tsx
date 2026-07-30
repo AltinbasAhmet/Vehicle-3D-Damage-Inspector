@@ -1,7 +1,9 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { VehicleCanvas } from "./components/viewer/VehicleCanvas";
 import type { VehicleSectionId } from "./types/vehicle";
+import { fetchVehicleDamageData } from "./services/damageApi";
+import type { VehicleDamageData } from "./types/damage";
 
 /*
  * Şu an yalnızca "overview" ve "engine" bölümleri
@@ -24,6 +26,39 @@ function App() {
   const [activeSection, setActiveSection] =
     useState<VehicleSectionId>("overview");
 
+  const [damageData, setDamageData]=
+    useState<VehicleDamageData | null>(null);
+
+  const [loadError, setLoadError]=
+  useState<string |null>(null);
+
+  const [activeDamageCategory, setActiveDamageCategory] =
+  useState<string | null>(null);
+
+  useEffect(()=> {
+    const recordCode = new URLSearchParams(
+      window.location.search
+    ).get("recordCode");
+    
+    if(!recordCode){
+      return;
+    }
+
+    fetchVehicleDamageData(recordCode)
+      .then(setDamageData)
+      .catch((error:unknown)=> {
+        setLoadError(
+          error instanceof Error
+            ? error.message : "Veri alınamadı"
+        );
+      });
+  }, []);
+
+  const activeRecord =
+    damageData?.damageRecords.find(
+      (record) => record.category === activeDamageCategory
+    ) ?? null;
+    
   return (
     <main className="app">
       <header className="app-header">
@@ -39,13 +74,66 @@ function App() {
       <section className="viewer-section">
         <VehicleCanvas 
         activeSection={activeSection}
-        onSectionChange={setActiveSection}/>
+        onSectionChange={setActiveSection}
+        activeDamageCategory={activeDamageCategory}
+        damageMode={damageData !== null}
+        />
       </section>
 
     <div className="section-indicator">
       {SECTION_LABELS[activeSection]}
     </div>
-      
+
+    {damageData && damageData.damageRecords.length > 0 && (
+      <aside className="damage-panel">
+        <h2 className="damage-panel-title">
+          Hasarlı Bölgeler
+        </h2>
+
+        <p className="damage-panel-vehicle">
+          {damageData.vehicle.make} {damageData.vehicle.model}
+          <br />
+          {damageData.vehicle.recordCode}
+        </p>
+
+        {damageData.damageRecords.map((record) => (
+          <button
+            key={record.id}
+            type="button"
+            className={
+              activeDamageCategory === record.category
+                ? "damage-button active"
+                : "damage-button"
+            }
+            onClick={() =>
+              setActiveDamageCategory(
+                activeDamageCategory === record.category
+                  ? null
+                  : record.category
+              )
+            }
+          >
+            {record.categoryLabel}
+          </button>
+        ))}
+
+        {activeRecord && (
+          <div className="damage-note">
+            <span className="damage-note-title">
+              {activeRecord.categoryLabel}
+            </span>
+            <p>{activeRecord.note}</p>
+          </div>
+        )}
+      </aside>
+    )}
+
+    {loadError && (
+      <div className="section-indicator">
+        HATA: {loadError}
+      </div>
+    )}
+          
     </main>
   );
 }

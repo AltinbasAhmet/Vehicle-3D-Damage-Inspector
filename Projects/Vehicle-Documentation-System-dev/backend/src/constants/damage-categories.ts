@@ -35,6 +35,11 @@ export const DAMAGE_CATEGORIES = [
     group: "Gövde"
   },
   {
+    id: "ENGINE",
+    label: "Motor Bölmesi",
+    group: "Gövde"
+  },
+  {
     id: "TRUNK",
     label: "Bagaj",
     group: "Gövde"
