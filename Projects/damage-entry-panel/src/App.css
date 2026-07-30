@@ -1,0 +1,196 @@
+/*
+ * Renkler 3D Explorer ve mobil uygulamayla aynı:
+ *   lacivert #002c5f, arka plan #f3f4f6
+ *
+ * Butonlar en az 44px yüksekliğinde — fabrikada
+ * tablet/dokunmatik kullanılabilir.
+ */
+
+.panel {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 24px 20px 60px;
+  text-align: left;
+}
+
+.panel-header {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  padding: 18px 22px;
+  margin-bottom: 20px;
+  border-radius: 16px;
+  background: #002c5f;
+}
+
+.brand {
+  color: #ffffff;
+  font-size: 26px;
+  font-weight: 900;
+  letter-spacing: 3px;
+}
+
+.module-name {
+  color: #dbeafe;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.card {
+  padding: 22px;
+  margin-bottom: 16px;
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.card h2 {
+  margin: 0 0 16px;
+  color: #002c5f;
+  font-size: 19px;
+  font-weight: 800;
+}
+
+.search-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.text-input,
+.select-input,
+.note-input {
+  flex: 1 1 220px;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #111827;
+  font-size: 15px;
+  font-family: inherit;
+  box-sizing: border-box;
+}
+
+.text-input:focus,
+.select-input:focus,
+.note-input:focus {
+  outline: 2px solid #002c5f;
+  outline-offset: 1px;
+}
+
+.note-input {
+  width: 100%;
+  min-height: 80px;
+  resize: vertical;
+}
+
+.primary-button,
+.secondary-button,
+.danger-button {
+  min-height: 44px;
+  padding: 10px 20px;
+  border: none;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.primary-button {
+  background: #002c5f;
+  color: #ffffff;
+}
+
+.secondary-button {
+  background: #e5e7eb;
+  color: #002c5f;
+}
+
+.danger-button {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.primary-button:disabled,
+.secondary-button:disabled,
+.danger-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.error-text {
+  margin: 14px 0 0;
+  color: #991b1b;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.muted-text {
+  margin: 0;
+  color: #6b7280;
+  font-size: 14px;
+  line-height: 21px;
+}
+
+/* --- Araç bilgi ızgarası --- */
+
+.info-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px 24px;
+}
+
+.info-item {
+  padding-bottom: 8px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.info-label {
+  display: block;
+  margin-bottom: 3px;
+  color: #6b7280;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.info-value {
+  color: #111827;
+  font-size: 16px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+/* --- Hasar satırları (3.6'da kullanacaksın) --- */
+
+.damage-row {
+  padding: 16px;
+  margin-bottom: 12px;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+}
+
+.damage-row-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.saved-badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #dcfce7;
+  color: #166534;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+@media (max-width: 640px) {
+  .info-grid {
+    grid-template-columns: 1fr;
+  }
+}
