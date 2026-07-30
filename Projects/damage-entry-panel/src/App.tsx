@@ -18,7 +18,8 @@ import {
   fetchDamageRecords,
   fetchVehicleByVin,
   saveDamageRecord,
-  deleteDamageRecord
+  deleteDamageRecord,
+  createVehicle
 } from "./services/api";
 
 import type {
@@ -38,6 +39,14 @@ import { API_BASE_URL } from "./config/api";
  * bulunamadı"). Tek değişken bunu imkânsız kılıyor.
  */
 type Status = "idle" | "loading" | "notFound" | "ready";
+type NewVehicleForm ={
+  recordCode:string;
+  vin:string;
+  model:string;
+  modelYear:string;
+  color:string;
+  engineType:string;
+}
 
 function App() {
   /*
@@ -76,6 +85,16 @@ function App() {
   const [errorMessage, setErrorMessage] = useState<
     string | null
   >(null);
+
+  const [newVehicle, setNewVehicle]=
+    useState <NewVehicleForm>({
+      recordCode:"",
+      vin:"",
+      model:"",
+      modelYear:"",
+      color:"",
+      engineType:"",
+    })
 
   /*
    * ========================================
@@ -133,6 +152,14 @@ function App() {
 
       if (!foundVehicle) {
         // Hata değil — beklenen dal. Oluşturma formu açılacak.
+        setNewVehicle({
+          recordCode: `HYU-EXP-${new Date().getFullYear()}-`,
+          vin,
+          model:"",
+          modelYear:"",
+          color:"",
+          engineType:""
+        });
         setStatus("notFound");
         return;
       }
@@ -172,6 +199,70 @@ function App() {
     }
   }
 
+  async function handleCreateVehicle():Promise<void>{
+    const recordCode=
+      newVehicle.recordCode.trim().toUpperCase();
+    
+    const vin=newVehicle.vin.trim().toUpperCase();
+    const model = newVehicle.model.trim().toUpperCase();
+    const color = newVehicle.color.trim().toUpperCase();
+    const modelYear = Number(newVehicle.modelYear);
+
+    if(!recordCode){
+      setErrorMessage("Kayıt kodu zorunlu");
+      return;
+    }
+
+    if(vin.length!==17){
+      setErrorMessage("VIN tam 17 karakter olmalı");
+      return;
+    }
+
+    if(!model){
+      setErrorMessage("Model zorunlu");
+      return;
+    }
+
+    if(
+      !Number.isInteger(modelYear) ||
+      modelYear < 1967 ||
+      modelYear > new Date().getFullYear() +1
+    ) {
+      setErrorMessage("Geçerli bir model yılı girin")
+      return;
+    }
+
+    if(!color){
+      setErrorMessage("Renk zorunlu");
+      return;
+    }
+
+    try{
+      setErrorMessage(null);
+
+      const created =await createVehicle({
+        recordCode,
+        vin,
+        model,
+        modelYear,
+        color,
+        engineType:
+          newVehicle.engineType.trim() || undefined
+      });
+
+      setVehicle(created);
+      setDamageRows([]);
+      setVinInput(created.vin);
+      setStatus("ready");
+    }catch(error:unknown){
+      setErrorMessage(
+        error instanceof Error
+          ? error.message
+          : "Araç oluşturulamadı"
+      );
+    }
+  }
+
 
   function updateRow( //The func traverse the row until found the wanted index and write the wanted changes on top if it doesn't found it, it leaves it as it same
     index:number,
@@ -184,6 +275,15 @@ function App() {
           :row 
       )
     );
+  }
+
+  function updateNewVehicle( //UpdataRow gibi sadece dizi değilde tek object olduğu için .map yok
+    changes: Partial<NewVehicleForm>
+  ): void {
+    setNewVehicle((current)=> ({
+      ...current,
+      ...changes
+    }));
   }
 
   async function handleSaveRow(index:number):Promise<void>{
@@ -326,12 +426,71 @@ function App() {
             oluşturabilirsin.
           </p>
 
-          {/*
-           * SENİN YAZACAĞIN YER — 3.7
-           * Araç oluşturma formu buraya gelecek.
-           * Zorunlu alanlar: recordCode, vin (17 karakter),
-           * model, modelYear, color
-           */}
+          <div className="search-row" style={{ flexDirection: "column", marginTop: 14 }}>
+            <input
+              className="text-input"
+              placeholder="Kayıt Kodu (HYU-EXP-2026-000002)"
+              value={newVehicle.recordCode}
+              onChange={(event) =>
+                updateNewVehicle({ recordCode: event.target.value })
+              }
+            />
+
+            <input
+              className="text-input"
+              placeholder="VIN (17 karakter)"
+              maxLength={17}
+              value={newVehicle.vin}
+              onChange={(event) =>
+                updateNewVehicle({ vin: event.target.value })
+              }
+            />
+
+            <input
+              className="text-input"
+              placeholder="Model (i20)"
+              value={newVehicle.model}
+              onChange={(event) =>
+                updateNewVehicle({ model: event.target.value })
+              }
+            />
+
+            <input
+              className="text-input"
+              type="number"
+              placeholder="Model Yılı (2026)"
+              value={newVehicle.modelYear}
+              onChange={(event) =>
+                updateNewVehicle({ modelYear: event.target.value })
+              }
+            />
+
+            <input
+              className="text-input"
+              placeholder="Renk (Atlas White)"
+              value={newVehicle.color}
+              onChange={(event) =>
+                updateNewVehicle({ color: event.target.value })
+              }
+            />
+
+            <input
+              className="text-input"
+              placeholder="Motor Tipi (opsiyonel)"
+              value={newVehicle.engineType}
+              onChange={(event) =>
+                updateNewVehicle({ engineType: event.target.value })
+              }
+            />
+
+            <button
+              className="primary-button"
+              type="button"
+              onClick={() => void handleCreateVehicle()}
+            >
+              Aracı Oluştur
+            </button>
+          </div>
         </section>
       )}
 

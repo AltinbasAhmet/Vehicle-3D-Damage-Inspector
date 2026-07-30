@@ -68,7 +68,9 @@ function App() {
           <span className="module-name">3D Vehicle Explorer</span>
         </div>
 
-        <span className="status">Demo Module</span>
+        <span className="status">
+          Demo Module
+          </span>
       </header>
 
       <section className="viewer-section">
