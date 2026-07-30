@@ -18,6 +18,8 @@ import {
   VehicleFile
 } from "../../src/types/vehicle.types";
 
+import { EXPLORER_BASE_URL } from "@/src/config/api";
+
 function formatDate(value: string | null): string {
   if (!value) {
     return "-";
@@ -195,7 +197,8 @@ export default function VehicleDetailScreen() {
     vehicle,
     shipment,
     protectiveMaterials,
-    files
+    files,
+    damageRecords
   } = data;
 
   const documents = [
@@ -292,6 +295,48 @@ export default function VehicleDetailScreen() {
           />
         )}
       </View>
+
+      <View style={styles.section}>
+        <Text style={styles.sectionTitle}>
+          Hasar Kayıtları
+        </Text>
+
+      {damageRecords.length > 0 ? (
+        damageRecords.map((record) => (
+          <View key={record.id} style={styles.materialCard}>
+            <Text style={styles.materialName}>
+              {record.categoryLabel}
+            </Text>
+
+            <Text style={styles.infoValue}>
+              {record.note}
+            </Text>
+          </View>
+        ))
+      ) : (
+        <Text style={styles.emptyText}>
+          Bu araç için hasar kaydı bulunmuyor.
+        </Text>
+      )}
+
+      {damageRecords.length > 0 && (
+        <Pressable
+          style={styles.retryButton}
+          onPress={() => {
+            void Linking.openURL(
+              `${EXPLORER_BASE_URL}/?recordCode=` +
+                encodeURIComponent(vehicle.recordCode)
+            );
+          }}
+        >
+          <Text style={styles.retryButtonText}>
+            3D Modeli Gör
+          </Text>
+        </Pressable>
+      )}
+    </View>
+
+
 
       <View style={styles.section}>
         <Text style={styles.sectionTitle}>

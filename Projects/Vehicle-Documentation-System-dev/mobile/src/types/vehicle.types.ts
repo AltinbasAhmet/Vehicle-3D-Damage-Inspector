@@ -62,6 +62,7 @@ export interface PublicVehicleData {
   vehicle: PublicVehicle;
   shipment: Shipment | null;
   protectiveMaterials: ProtectiveMaterialAssignment[];
+  damageRecords: DamageRecord[];
 
   files: {
     vehiclePhotos: VehicleFile[];
@@ -75,4 +76,14 @@ export interface PublicVehicleData {
 export interface PublicVehicleResponse {
   success: boolean;
   data: PublicVehicleData;
+}
+
+export interface DamageRecord{
+  id:number;
+  vehicleId:number;
+  category:string;
+  categoryLabel:string;
+  note:string;
+  createdAt:string;
+  updatedAt:string;
 }
