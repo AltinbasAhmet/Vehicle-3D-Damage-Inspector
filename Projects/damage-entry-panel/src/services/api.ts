@@ -1,5 +1,5 @@
 import { API_BASE_URL } from "../config/api";
-import type { DamageCategory, Vehicle, DamageRecord, CreateVehicleInput} from "../types/api";
+import type { DamageCategory, Vehicle, DamageRecord, CreateVehicleInput, PublicVehicleData} from "../types/api";
 
 export async function fetchDamageCategories(): Promise<DamageCategory[]> {
   const response = await fetch(
@@ -143,5 +143,30 @@ export async function createVehicle(
     }
 
     return body.data;
+
+}
+
+
+export async function fetchPublicVehicle(
+    recordCode: string
+): Promise<PublicVehicleData | null>{
+    const response = await fetch(
+    `${API_BASE_URL}/api/public/vehicles/` +
+      encodeURIComponent(recordCode)
+    );
+
+    const body =await response.json();
+
+    if(response.status === 404)
+        return null;
+
+    if(!response.ok)
+        throw new Error(body.message || "Araç bilgisi alınamadı");
+
+    return {
+        vehicle:body.data.vehicle,
+        damageRecords:body.data.damageRecords
+    }
+
 
 }

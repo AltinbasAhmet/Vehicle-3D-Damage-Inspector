@@ -139,3 +139,16 @@ export interface DamageRow {
   note: string;
   isSaved: boolean;
 }
+
+
+export interface PublicDamageRecord {
+  id: number;
+  category:string;
+  categoryLabel: string;
+  note: string;
+}
+
+export interface PublicVehicleData{
+  vehicle:Vehicle;
+  damageRecords:PublicDamageRecord[];
+}

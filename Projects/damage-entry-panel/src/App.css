@@ -164,7 +164,6 @@
   overflow-wrap: anywhere;
 }
 
-/* --- Hasar satırları (3.6'da kullanacaksın) --- */
 
 .damage-row {
   padding: 16px;
@@ -187,6 +186,31 @@
   color: #166534;
   font-size: 12px;
   font-weight: 700;
+}
+.tab-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.tab-button {
+  flex: 1;
+  min-height: 44px;
+  padding: 10px 18px;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #002c5f;
+  font-size: 15px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.tab-button.active {
+  background: #002c5f;
+  border-color: #002c5f;
+  color: #ffffff;
 }
 
 @media (max-width: 640px) {

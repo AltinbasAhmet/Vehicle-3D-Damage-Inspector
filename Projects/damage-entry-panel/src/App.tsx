@@ -6,9 +6,6 @@
  * Bu dosyada ŞU AN sadece ilk aşama var:
  *   VIN gir  →  ara  →  araç bilgilerini göster
  *
- * Hasar satırları (3.6) ve araç oluşturma formu (3.7)
- * aşağıda "SENİN YAZACAĞIN YER" diye işaretlendi.
- * Önce bu haliyle çalıştığını gör, sonra oraları doldur.
  */
 
 import { useEffect, useState } from "react";
@@ -19,7 +16,8 @@ import {
   fetchVehicleByVin,
   saveDamageRecord,
   deleteDamageRecord,
-  createVehicle
+  createVehicle,
+  fetchPublicVehicle
 } from "./services/api";
 
 import type {
@@ -30,6 +28,7 @@ import type {
 
 import "./App.css";
 import { API_BASE_URL } from "./config/api";
+import { ScanView } from "./components/ScanView";
 
 /*
  * Ekranın hangi durumda olduğunu tek bir değişkende
@@ -85,6 +84,8 @@ function App() {
   const [errorMessage, setErrorMessage] = useState<
     string | null
   >(null);
+
+  const [mode, setMode] = useState<"entry" | "scan">("entry");
 
   const [newVehicle, setNewVehicle]=
     useState <NewVehicleForm>({
@@ -369,7 +370,31 @@ function App() {
         </span>
       </header>
 
+      <div className="tab-row">
+        <button
+          type="button"
+          className={
+            mode === "entry" ? "tab-button active" : "tab-button"
+          }
+          onClick={() => setMode("entry")}
+        >
+          Hasar Girişi
+        </button>
+
+        <button
+          type="button"
+          className={
+            mode === "scan" ? "tab-button active" : "tab-button"
+          }
+          onClick={() => setMode("scan")}
+        >
+          Barkod Okut
+        </button>
+      </div>
+
       {/* --- VIN ARAMA --- */}
+      {mode ==="entry" ? (
+        <>
       <section className="card">
         <h2>Araç Ara</h2>
 
@@ -640,6 +665,10 @@ function App() {
               </p>
             )}
         </section>
+      )}
+      </>
+      ):(
+        <ScanView/>
       )}
     </main>
   );
