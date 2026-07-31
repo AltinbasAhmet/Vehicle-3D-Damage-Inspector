@@ -330,6 +330,45 @@ useEffect(() => {
 ]);
 
 
+//GEÇİCİ
+
+
+
+useEffect(() => {
+  function handleKey(event: KeyboardEvent) {
+    if (event.key !== "k") {
+      return;
+    }
+
+    const controls = controlsRef.current;
+
+    console.log(
+      "position: [" +
+        camera.position.x.toFixed(2) + ", " +
+        camera.position.y.toFixed(2) + ", " +
+        camera.position.z.toFixed(2) + "]"
+    );
+
+    if (controls) {
+      console.log(
+        "target: [" +
+          controls.target.x.toFixed(2) + ", " +
+          controls.target.y.toFixed(2) + ", " +
+          controls.target.z.toFixed(2) + "]"
+      );
+    }
+  }
+
+  window.addEventListener("keydown", handleKey);
+
+  return () => {
+    window.removeEventListener("keydown", handleKey);
+  };
+}, [camera, controlsRef]);
+
+
+
+
   return null;
 }
 

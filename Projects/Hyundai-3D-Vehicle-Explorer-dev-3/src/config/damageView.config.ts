@@ -61,8 +61,8 @@ export const DAMAGE_VIEWS:Record<
     },
     ROOF:{
         camera: {
-            position: [0,4.6,2.6],
-            target:[0,1.2,0]
+            position: [0.03,3.21,2.55],
+            target:[-0.02,1.97,-0]
         },
         openPart:null
     },
@@ -82,20 +82,20 @@ export const DAMAGE_VIEWS:Record<
     },
     REAR_RIGHT_DOOR: {
     camera: {
-      position: [4.2, 1.5, -1.8],
-      target: [0.9, 0.9, -0.7]
+      position: [-4.2,1.68,1.04],
+      target:[-1.28,1.08,-0.47]
     },
     openPart: "rearRightDoor"
   },
   REAR_LEFT_DOOR: {
     camera: {
-      position: [-4.2, 1.5, -1.8],
-      target: [-0.9, 0.9, -0.7]
+      position: [4.2, 1.68, 1.04],
+      target: [-1.28, 1.08, -0.47]
     },
     openPart: "rearLeftDoor"
   },
 
-  FRONT_RIGHT_WHEEL: {
+  FRONT_LEFT_WHEEL: {
     camera: {
       position: [3.0, 0.9, 2.8],
       target: [0.85, 0.35, 1.3]
@@ -103,7 +103,7 @@ export const DAMAGE_VIEWS:Record<
     openPart: null
   },
 
-  FRONT_LEFT_WHEEL: {
+  FRONT_RIGHT_WHEEL: {
     camera: {
       position: [-3.0, 0.9, 2.8],
       target: [-0.85, 0.35, 1.3]
@@ -111,7 +111,7 @@ export const DAMAGE_VIEWS:Record<
     openPart: null
   },
 
-  REAR_RIGHT_WHEEL: {
+  REAR_LEFT_WHEEL: {
     camera: {
       position: [3.0, 0.9, -2.2],
       target: [0.85, 0.35, -1.3]
@@ -119,11 +119,39 @@ export const DAMAGE_VIEWS:Record<
     openPart: null
   },
 
-  REAR_LEFT_WHEEL: {
+  REAR_RIGHT_WHEEL: {
     camera: {
       position: [-3.0, 0.9, -2.2],
       target: [-0.85, 0.35, -1.3]
     },
     openPart: null
-  }
+  },
+  FRONT_RIGHT_BUMPER: {
+    camera: {
+      position: [-2.45, 0.95, 4.16],
+      target: [0.55, 0.12, 0.72]
+    },
+    openPart: null
+  },
+  FRONT_LEFT_BUMPER: {
+    camera: {
+      position: [2.45, 0.95, 4.16],
+      target: [0.55, 0.12, 0.72]
+    },
+    openPart: null
+  },
+  REAR_RIGHT_BUMPER: {
+    camera: {
+      position: [-2.19, 1.07, -4.29],
+      target: [-0.53, 0.45, -0.25]
+    },
+    openPart: null
+  },
+  REAR_LEFT_BUMPER: {
+    camera: {
+      position: [2.19, 1.07, -4.29],
+      target: [-0.53, 0.45, -0.25]
+    },
+    openPart: null
+  },
 };

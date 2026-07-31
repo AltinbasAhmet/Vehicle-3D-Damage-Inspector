@@ -88,7 +88,28 @@ export const DAMAGE_CATEGORIES = [
     id: "REAR_RIGHT_WHEEL",
     label: "Sağ Arka Tekerlek",
     group: "Tekerlekler"
-  }
+  },
+  {
+    id: "FRONT_RIGHT_BUMPER",
+    label: "Sağ Ön Tampon",
+    group: "Tampon"
+  },
+  {
+    id: "FRONT_LEFT_BUMPER",
+    label: "Sol Ön Tampon",
+    group: "Tampon"
+  },
+  {
+    id: "REAR_RIGHT_BUMPER",
+    label: "Sağ Arka Tampon",
+    group: "Tampon"
+  },
+  {
+    id: "REAR_LEFT_BUMPER",
+    label: "Sol Arka Tampon",
+    group: "Tampon"
+  },
+
 ] as const;
 
 /** Tek bir kategori tanımının tipi. */
