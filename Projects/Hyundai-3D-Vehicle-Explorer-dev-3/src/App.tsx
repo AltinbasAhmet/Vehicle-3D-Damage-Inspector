@@ -35,6 +35,9 @@ function App() {
   const [activeDamageCategory, setActiveDamageCategory] =
   useState<string | null>(null);
 
+  const [resetCameraSignal, setResetCameraSignal]=
+  useState(0);
+
   useEffect(()=> {
     const recordCode = new URLSearchParams(
       window.location.search
@@ -79,6 +82,7 @@ function App() {
         onSectionChange={setActiveSection}
         activeDamageCategory={activeDamageCategory}
         damageMode={damageData !== null}
+        resetCameraSignal={resetCameraSignal}
         />
       </section>
 
@@ -126,6 +130,20 @@ function App() {
             </span>
             <p>{activeRecord.note}</p>
           </div>
+        )}
+
+        {activeDamageCategory && (
+          <button
+            type="button"
+            className="damage-button"
+            style={{marginTop:12}}
+            onClick={()=>{
+              setActiveDamageCategory(null);
+              setResetCameraSignal((current)=>current+1);
+            }}
+            >
+            ← Genel Görünüme Dön
+            </button>
         )}
       </aside>
     )}

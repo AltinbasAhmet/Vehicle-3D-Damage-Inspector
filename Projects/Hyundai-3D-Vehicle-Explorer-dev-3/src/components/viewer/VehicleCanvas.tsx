@@ -137,17 +137,19 @@ function ModelLoadingFallback() {
  * çalışmalı çünkü useThree yalnızca Canvas'ın
  * içindeki bileşenlerde kullanılabilir.
  */
-function CameraRig({
+function CameraRig({ //Gelen parametre çözümlemesi, gelen prop objesinden şu isimleri çıkar, değişken yap der
   activeSection,
   cabinEntrySide,
   controlsRef,
   onOrbitLimitsChange,
   activeDamageCategory,
+  resetCameraSignal,
 }: {
   activeSection: VehicleSectionId;
   cabinEntrySide: "left" | "right" | null;
   controlsRef: React.RefObject<OrbitControlsHandle | null>;
   activeDamageCategory: string | null;
+  resetCameraSignal:number; //Bu bileşen bu propları kabul eder demek için 
 
   onOrbitLimitsChange:(limits:{
     min:number,
@@ -367,7 +369,57 @@ useEffect(() => {
 }, [camera, controlsRef]);
 
 
+  useEffect(()=>{
+    if(resetCameraSignal ===0){
+      return;
+    }
+    const controls =controlsRef.current;
 
+    if(controls){
+      controls.enabled=false;
+    }
+
+    onOrbitLimitsChange({min:0.05, max: 15});
+
+    gsap.killTweensOf(camera.position);
+
+    if(controls){
+      gsap.killTweensOf(controls.target);
+    }
+    
+    gsap.to(camera.position,{
+      x:CAMERA_PRESETS.overview.position[0],
+      y:CAMERA_PRESETS.overview.position[1],
+      z:CAMERA_PRESETS.overview.position[2],
+      duration:2,
+      ease:"power2.inOut",
+      onUpdate:()=>{
+        controls?.update();
+      }
+    });
+
+    if(controls){
+      gsap.to(controls.target, {
+        x:CAMERA_PRESETS.overview.target[0],
+        y:CAMERA_PRESETS.overview.target[1],
+        z:CAMERA_PRESETS.overview.target[2],
+        duration:2,
+        ease:"power2.inOut",
+        onUpdate:()=>{
+          controls.update();
+        },
+        onComplete:()=>{
+          controls.enabled=true;
+          onOrbitLimitsChange({min:2.5,max:15});
+        }
+      });
+    }
+  } ,[
+    resetCameraSignal,
+    camera,
+    controlsRef,
+    onOrbitLimitsChange
+  ]);
 
   return null;
 }
@@ -379,6 +431,7 @@ type VehicleCanvasProps = {
   ) => void;
   activeDamageCategory: string | null;
   damageMode:boolean;
+  resetCameraSignal:number;
 };
 
 export function VehicleCanvas({
@@ -386,6 +439,7 @@ export function VehicleCanvas({
   onSectionChange,
   activeDamageCategory,
   damageMode,
+  resetCameraSignal,
 }: VehicleCanvasProps) {
   const controlsRef =
     useRef<OrbitControlsHandle | null>(null);
@@ -1453,6 +1507,7 @@ useEffect(() => {
             controlsRef={controlsRef}
             onOrbitLimitsChange={setOrbitDistanceLimits}
             activeDamageCategory={activeDamageCategory}
+            resetCameraSignal={resetCameraSignal}
           />
 
           <OrbitControls
