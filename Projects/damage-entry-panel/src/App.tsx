@@ -17,13 +17,18 @@ import {
   saveDamageRecord,
   deleteDamageRecord,
   createVehicle,
-  fetchPublicVehicle
+  fetchPublicVehicle,
+  fetchVehicleFiles,
+  deleteVehicleFile,
+  uploadVehicleFile,
+  
 } from "./services/api";
 
 import type {
   DamageCategory,
   DamageRow,
-  Vehicle
+  Vehicle,
+  VehicleFile
 } from "./types/api";
 
 import "./App.css";
@@ -86,6 +91,11 @@ function App() {
   >(null);
 
   const [mode, setMode] = useState<"entry" | "scan">("entry");
+  
+  const [vehicleFiles, setVehicleFiles] =
+  useState<VehicleFile[]>([]);
+
+const [isUploading, setIsUploading] = useState(false);
 
   const [newVehicle, setNewVehicle]=
     useState <NewVehicleForm>({
@@ -147,6 +157,7 @@ function App() {
     setErrorMessage(null);
     setVehicle(null);
     setDamageRows([]);
+    setVehicleFiles([]);
 
     try {
       const foundVehicle = await fetchVehicleByVin(vin);
@@ -177,6 +188,9 @@ function App() {
        * silinirken DELETE isteği atılması gerekiyor.
        */
       const records = await fetchDamageRecords(vin);
+
+      const files =await fetchVehicleFiles(foundVehicle.id);
+      setVehicleFiles(files);
 
       setVehicle(foundVehicle);
 
@@ -263,6 +277,55 @@ function App() {
       );
     }
   }
+
+  async function handleFileUpload(file: File): Promise<void> {
+  if (!vehicle) {
+    return;
+  }
+
+  setIsUploading(true);
+  setErrorMessage(null);
+
+  try {
+    const uploaded = await uploadVehicleFile(
+      vehicle.id,
+      file,
+      "VEHICLE_PHOTO"
+    );
+
+    setVehicleFiles([...vehicleFiles, uploaded]);
+  } catch (error: unknown) {
+    setErrorMessage(
+      error instanceof Error
+        ? error.message
+        : "Dosya yüklenemedi."
+    );
+  } finally {
+    setIsUploading(false);
+  }
+}
+
+async function handleFileDelete(
+  fileId: number
+): Promise<void> {
+  if (!vehicle) {
+    return;
+  }
+
+  try {
+    await deleteVehicleFile(vehicle.id, fileId);
+
+    setVehicleFiles(
+      vehicleFiles.filter((file) => file.id !== fileId)
+    );
+  } catch (error: unknown) {
+    setErrorMessage(
+      error instanceof Error
+        ? error.message
+        : "Dosya silinemedi."
+    );
+  }
+}
 
 
   function updateRow( //The func traverse the row until found the wanted index and write the wanted changes on top if it doesn't found it, it leaves it as it same
@@ -571,6 +634,65 @@ function App() {
           </div>
         </section>
       )}
+
+
+      {status === "ready" && vehicle && (
+  <section className="card">
+    <h2>Fotoğraflar ve Belgeler</h2>
+
+    <input
+      type="file"
+      accept="image/jpeg,image/png,image/webp,application/pdf"
+      disabled={isUploading}
+      onChange={(event) => {
+        const file = event.target.files?.[0];
+
+        if (file) {
+          void handleFileUpload(file);
+        }
+
+        event.target.value = "";
+      }}
+    />
+
+    {isUploading && (
+      <p className="muted-text">Yükleniyor...</p>
+    )}
+
+    <p className="muted-text" style={{ marginTop: 8 }}>
+      JPG, PNG, WEBP veya PDF — en fazla 10 MB
+    </p>
+
+    {vehicleFiles.length > 0 && (
+      <div className="file-grid">
+        {vehicleFiles.map((file) => (
+          <div key={file.id} className="file-card">
+            {file.mimeType.startsWith("image/") ? (
+              <img
+                src={file.fileUrl}
+                alt={file.originalName}
+                className="file-thumb"
+              />
+            ) : (
+              <a href={file.fileUrl} target="_blank" rel="noreferrer">
+                {file.originalName}
+              </a>
+            )}
+
+            <button
+              type="button"
+              className="danger-button"
+              style={{ marginTop: 8, width: "100%" }}
+              onClick={() => void handleFileDelete(file.id)}
+            >
+              Sil
+            </button>
+          </div>
+        ))}
+      </div>
+    )}
+  </section>
+)}
 
       {/* --- HASAR KAYITLARI --- */}
       {status === "ready" && vehicle && (

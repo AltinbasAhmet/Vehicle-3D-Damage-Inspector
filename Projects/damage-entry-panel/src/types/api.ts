@@ -152,3 +152,15 @@ export interface PublicVehicleData{
   vehicle:Vehicle;
   damageRecords:PublicDamageRecord[];
 }
+
+export interface VehicleFile {
+  id: number;
+  originalName: string;
+  filePath: string;
+  fileUrl: string;
+  mimeType: string;
+  fileSize: number;
+  category: string;
+  description: string | null;
+  createdAt: string;
+}

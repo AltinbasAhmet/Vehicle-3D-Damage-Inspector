@@ -1,5 +1,5 @@
 import { API_BASE_URL } from "../config/api";
-import type { DamageCategory, Vehicle, DamageRecord, CreateVehicleInput, PublicVehicleData} from "../types/api";
+import type { DamageCategory, Vehicle, DamageRecord, CreateVehicleInput, PublicVehicleData, VehicleFile} from "../types/api";
 
 export async function fetchDamageCategories(): Promise<DamageCategory[]> {
   const response = await fetch(
@@ -169,4 +169,72 @@ export async function fetchPublicVehicle(
     }
 
 
+}
+
+
+export async function fetchVehicleFiles(
+  vehicleId: number
+): Promise<VehicleFile[]> {
+  const response = await fetch(
+    `${API_BASE_URL}/api/vehicles/${vehicleId}/files`
+  );
+
+  const body = await response.json();
+
+  if (!response.ok) {
+    throw new Error(
+      body.message || "Dosyalar alınamadı"
+    );
+  }
+
+  return body.data;
+}
+
+export async function uploadVehicleFile(
+  vehicleId: number,
+  file: File,
+  category: string
+): Promise<VehicleFile> {
+  const formData = new FormData();
+
+  formData.append("file", file);
+  formData.append("category", category);
+
+  const response = await fetch(
+    `${API_BASE_URL}/api/vehicles/${vehicleId}/files`,
+    {
+      method: "POST",
+      body: formData
+    }
+  );
+
+  const body = await response.json();
+
+  if (!response.ok) {
+    throw new Error(
+      body.message || "Dosya yüklenemedi"
+    );
+  }
+
+  return body.data;
+}
+
+export async function deleteVehicleFile(
+  vehicleId: number,
+  fileId: number
+): Promise<void> {
+  const response = await fetch(
+    `${API_BASE_URL}/api/vehicles/${vehicleId}/files/${fileId}`,
+    {
+      method: "DELETE"
+    }
+  );
+
+  const body = await response.json();
+
+  if (!response.ok) {
+    throw new Error(
+      body.message || "Dosya silinemedi"
+    );
+  }
 }
