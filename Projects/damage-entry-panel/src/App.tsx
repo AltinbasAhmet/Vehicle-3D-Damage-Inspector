@@ -97,6 +97,8 @@ function App() {
 
 const [isUploading, setIsUploading] = useState(false);
 
+const [fileCategory, setFileCategory] = useState("VEHICLE_PHOTO");
+
   const [newVehicle, setNewVehicle]=
     useState <NewVehicleForm>({
       recordCode:"",
@@ -290,7 +292,7 @@ const [isUploading, setIsUploading] = useState(false);
     const uploaded = await uploadVehicleFile(
       vehicle.id,
       file,
-      "VEHICLE_PHOTO"
+      fileCategory
     );
 
     setVehicleFiles([...vehicleFiles, uploaded]);
@@ -640,9 +642,25 @@ async function handleFileDelete(
   <section className="card">
     <h2>Fotoğraflar ve Belgeler</h2>
 
+    <select
+      className="select-input"
+      style={{ marginBottom: 10, display: "block" }}
+      value={fileCategory}
+      onChange={(event) => setFileCategory(event.target.value)}
+    >
+      <option value="VEHICLE_PHOTO">Araç Fotoğrafı</option>
+      <option value="QUALITY_DOCUMENT">Kalite Belgesi</option>
+      <option value="SHIPMENT_DOCUMENT">Sevkiyat Belgesi</option>
+      <option value="OTHER">Diğer</option>
+    </select>
+
     <input
       type="file"
-      accept="image/jpeg,image/png,image/webp,application/pdf"
+      accept={
+        fileCategory === "VEHICLE_PHOTO"
+        ? "image/jpeg,image/png,image/webp"
+        : "image/jpeg,image/png,image/webp,application/pdf"
+      }
       disabled={isUploading}
       onChange={(event) => {
         const file = event.target.files?.[0];
@@ -715,19 +733,20 @@ async function handleFileDelete(
               className="damage-row" key ={index}>
                 <select
                   className="select-input"
+                  style={{ marginBottom: 10 }}
                   value={row.category}
-                  onChange={(event) => 
-                    updateRow(index, {category: event.target.value})
+                  onChange={(event) =>
+                    updateRow(index, { category: event.target.value })
                   }
-                  >
-                    <option value="">Kategori seçin ...</option>
+                >
+                  <option value="">Kategori seçin...</option>
 
-                    {getAvailableCategories(index).map((category) => (
-                      <option key={category.id} value={category.id}>
-                        {category.label}
-                      </option>
-                    ))}
-              </select>
+                  {getAvailableCategories(index).map((category) => (
+                    <option key={category.id} value={category.id}>
+                      {category.label}
+                    </option>
+                  ))}
+                </select>
 
               <textarea
                 className="note-input"

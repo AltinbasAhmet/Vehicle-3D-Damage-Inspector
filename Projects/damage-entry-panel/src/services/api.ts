@@ -165,7 +165,8 @@ export async function fetchPublicVehicle(
 
     return {
         vehicle:body.data.vehicle,
-        damageRecords:body.data.damageRecords
+        damageRecords:body.data.damageRecords,
+        files:body.data.files
     }
 
 

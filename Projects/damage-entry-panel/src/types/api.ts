@@ -148,9 +148,19 @@ export interface PublicDamageRecord {
   note: string;
 }
 
+export interface PublicVehicleFiles {
+  vehiclePhotos: VehicleFile[];
+  protectiveMaterialPhotos: VehicleFile[];
+  shipmentDocuments: VehicleFile[];
+  qualityDocuments: VehicleFile[];
+  otherFiles: VehicleFile[];
+}
+
+
 export interface PublicVehicleData{
   vehicle:Vehicle;
   damageRecords:PublicDamageRecord[];
+  files:PublicVehicleFiles;
 }
 
 export interface VehicleFile {

@@ -230,6 +230,53 @@ export function ScanView() {
               </p>
             )}
           </section>
+
+
+          {data.files.vehiclePhotos.length > 0 && (
+          <section className="card">
+            <h2>
+              Araç Fotoğrafları ({data.files.vehiclePhotos.length})
+            </h2>
+
+            <div className="file-grid">
+              {data.files.vehiclePhotos.map((file) => (
+                <div key={file.id} className="file-card">
+                  <img
+                    src={file.fileUrl}
+                    alt={file.originalName}
+                    className="file-thumb"
+                  />
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {[
+          ...data.files.shipmentDocuments,
+          ...data.files.qualityDocuments,
+          ...data.files.otherFiles
+        ].length > 0 && (
+          <section className="card">
+            <h2>Belgeler</h2>
+
+            {[
+              ...data.files.shipmentDocuments,
+              ...data.files.qualityDocuments,
+              ...data.files.otherFiles
+            ].map((file) => (
+              <div key={file.id} className="damage-row">
+                <a href={file.fileUrl} target="_blank" rel="noreferrer">
+                  {file.originalName}
+                </a>
+                <p className="muted-text" style={{ marginTop: 4 }}>
+                  {file.category}
+                </p>
+              </div>
+            ))}
+          </section>
+        )}
+
         </>
       )}
     </>
