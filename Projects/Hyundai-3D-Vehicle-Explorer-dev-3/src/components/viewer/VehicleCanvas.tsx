@@ -25,6 +25,11 @@ import { EngineBayOverlay } from "../engine/EngineBayOverlay";
 import { CAMERA_PRESETS } from "../../config/vehicleModel.config";
 import type { VehicleSectionId } from "../../types/vehicle";
 import { DAMAGE_VIEWS } from "../../config/damageView.config.ts";
+import {
+  applyDamageHighlight,
+  clearDamageHighlight
+} from "../../utils/damageHighlight";
+import type { SavedMaterial } from "../../utils/damageHighlight";
 
 import { //Import the Icons of the Buttons
   CarFabIcon,
@@ -395,6 +400,7 @@ type VehicleCanvasProps = {
   activeDamageCategory: string | null;
   damageMode:boolean;
   resetCameraSignal:number;
+  damagedCategories: string[];
 };
 
 export function VehicleCanvas({
@@ -403,7 +409,12 @@ export function VehicleCanvas({
   activeDamageCategory,
   damageMode,
   resetCameraSignal,
+  damagedCategories,
 }: VehicleCanvasProps) {
+  const [isHighlightOn, setIsHighlightOn] =
+    useState(false);
+
+  const savedMaterialsRef = useRef<SavedMaterial[]>([]);
   const controlsRef =
     useRef<OrbitControlsHandle | null>(null);
 
@@ -415,6 +426,52 @@ export function VehicleCanvas({
   useCallback((model: Object3D) => {
     modelRef.current = model;
   }, []);
+
+  /*
+   * ========================================
+   * HASAR VURGULAMA
+   * ========================================
+   */
+  useEffect(() => {
+    const model = modelRef.current;
+
+    if (!model) {
+      return;
+    }
+
+    // Önce varsa eski boyamayı temizle
+    clearDamageHighlight(savedMaterialsRef.current);
+    savedMaterialsRef.current = [];
+
+    if (!isHighlightOn) {
+      return;
+    }
+
+    /*
+     * flatMap: her kategoriyi meshNames dizisine çevirip
+     * hepsini tek diziye düzleştiriyor.
+     *
+     * new Set: tekrarları siliyor. Sol ön ve sağ ön tampon
+     * kategorilerinin ikisi de "Front_Bumper004" içeriyor;
+     * temizlemezsek aynı mesh iki kez boyanır ve geri
+     * alırken turuncu takılı kalır.
+     */
+    const meshNames = [
+      ...new Set(
+        damagedCategories.flatMap(
+          (category) =>
+            DAMAGE_VIEWS[category]?.meshNames ?? []
+        )
+      )
+    ];
+
+    savedMaterialsRef.current = applyDamageHighlight(
+      model,
+      meshNames
+    );
+
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isHighlightOn]);
 
 
   const [
@@ -1705,6 +1762,38 @@ useEffect(() => {
 ):null}
 
       </div>
+      )}
+
+      {/* Hasar modunda: hasarlı bölgeleri vurgulama butonu */}
+      {damageMode && (
+        <div className="vehicle-fab-wrap">
+          <button
+            type="button"
+            className={
+              isHighlightOn
+                ? "vehicle-fab highlight-active"
+                : "vehicle-fab"
+            }
+            title="Hasarlı bölgeleri vurgula"
+            aria-label="Hasarlı bölgeleri vurgula"
+            onClick={() =>
+              setIsHighlightOn((current) => !current)
+            }
+          >
+            <svg
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />
+            </svg>
+          </button>
+        </div>
       )}</div>
 
   );

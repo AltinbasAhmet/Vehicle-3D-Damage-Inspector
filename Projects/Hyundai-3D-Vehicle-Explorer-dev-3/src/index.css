@@ -661,3 +661,9 @@ button {
   line-height: 19px;
 }
 
+
+/* Hasar vurgulama butonu aktifken */
+.vehicle-fab.highlight-active {
+  background: #ff6b35;
+  color: #ffffff;
+}

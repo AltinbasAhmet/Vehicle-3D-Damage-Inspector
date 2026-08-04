@@ -83,6 +83,11 @@ function App() {
         activeDamageCategory={activeDamageCategory}
         damageMode={damageData !== null}
         resetCameraSignal={resetCameraSignal}
+        damagedCategories={
+          damageData?.damageRecords.map(
+            (record) => record.category
+          ) ?? []
+        }
         />
       </section>
 
